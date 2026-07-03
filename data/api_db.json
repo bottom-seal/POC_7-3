@@ -1,0 +1,200 @@
+{
+  "apis": [
+    {
+      "baseUrl": "https://graph.microsoft.com/v1.0",
+      "name": "users",
+      "params": [
+        {
+          "description": "Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries",
+          "in": "header",
+          "name": "ConsistencyLevel",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Show only the first n items",
+          "in": "query",
+          "name": "$top",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Search items by search phrases",
+          "in": "query",
+          "name": "$search",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Filter items by property values",
+          "in": "query",
+          "name": "$filter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Include count of items",
+          "in": "query",
+          "name": "$count",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "Order items by property values",
+          "in": "query",
+          "name": "$orderby",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Select properties to be returned",
+          "in": "query",
+          "name": "$select",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Expand related entities",
+          "in": "query",
+          "name": "$expand",
+          "required": false,
+          "type": "array<string>"
+        }
+      ],
+      "path": "/users"
+    },
+    {
+      "baseUrl": "https://graph.microsoft.com/v1.0",
+      "name": "service-principals",
+      "params": [
+        {
+          "description": "Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries",
+          "in": "header",
+          "name": "ConsistencyLevel",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Show only the first n items",
+          "in": "query",
+          "name": "$top",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Skip the first n items",
+          "in": "query",
+          "name": "$skip",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Search items by search phrases",
+          "in": "query",
+          "name": "$search",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Filter items by property values",
+          "in": "query",
+          "name": "$filter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Include count of items",
+          "in": "query",
+          "name": "$count",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "Order items by property values",
+          "in": "query",
+          "name": "$orderby",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Select properties to be returned",
+          "in": "query",
+          "name": "$select",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Expand related entities",
+          "in": "query",
+          "name": "$expand",
+          "required": false,
+          "type": "array<string>"
+        }
+      ],
+      "path": "/servicePrincipals"
+    },
+    {
+      "baseUrl": "https://graph.microsoft.com/v1.0",
+      "name": "conditional-access-policies",
+      "params": [
+        {
+          "description": "Show only the first n items",
+          "in": "query",
+          "name": "$top",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Skip the first n items",
+          "in": "query",
+          "name": "$skip",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Search items by search phrases",
+          "in": "query",
+          "name": "$search",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Filter items by property values",
+          "in": "query",
+          "name": "$filter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Include count of items",
+          "in": "query",
+          "name": "$count",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "Order items by property values",
+          "in": "query",
+          "name": "$orderby",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Select properties to be returned",
+          "in": "query",
+          "name": "$select",
+          "required": false,
+          "type": "array<string>"
+        },
+        {
+          "description": "Expand related entities",
+          "in": "query",
+          "name": "$expand",
+          "required": false,
+          "type": "array<string>"
+        }
+      ],
+      "path": "/identity/conditionalAccess/policies"
+    }
+  ]
+}

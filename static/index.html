@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Diagnostic POC</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://alcdn.msauth.net/browser/2.38.4/js/msal-browser.min.js"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f6f7f9; color: #20242c; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px; }
+    h1 { font-size: 28px; margin: 0 0 20px; }
+    section { background: white; border: 1px solid #d8dde6; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+    textarea, input { width: 100%; box-sizing: border-box; border: 1px solid #b8c0cc; border-radius: 6px; padding: 10px; font-size: 15px; }
+    textarea { min-height: 96px; resize: vertical; }
+    button { border: 0; border-radius: 6px; background: #176b87; color: white; padding: 10px 14px; font-size: 14px; cursor: pointer; }
+    button.secondary { background: #596579; }
+    button:disabled { background: #9aa4b2; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    pre { white-space: pre-wrap; background: #111827; color: #e5e7eb; padding: 14px; border-radius: 6px; overflow: auto; }
+    .muted { color: #687386; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <h1>API Diagnostic POC</h1>
+
+    <section>
+      <button class="secondary" @click="generateDb">Generate Database</button>
+      <span class="muted">{{ status }}</span>
+    </section>
+
+    <section>
+      <textarea v-model="query" placeholder="Describe the product/API problem or API you want to test"></textarea>
+      <div class="row">
+        <button @click="sendQuery">Ask Backend</button>
+      </div>
+    </section>
+
+    <section v-if="needsToken">
+      <input v-if="manualAuth" v-model="manualToken" placeholder="Access token">
+      <div class="row">
+        <button @click="authorizeAndSend" :disabled="busy">{{ authButtonText }}</button>
+        <button class="secondary" @click="logout">Clear Token</button>
+        <span class="muted">{{ account ? account.username : '' }}</span>
+      </div>
+    </section>
+
+    <section>
+      <pre>{{ output }}</pre>
+    </section>
+  </main>
+
+  <script>
+    const { createApp } = Vue;
+    const msalConfig = {
+      auth: {
+        clientId: 'YOUR_ENTRA_SPA_CLIENT_ID',
+        authority: 'https://login.microsoftonline.com/common',
+        redirectUri: window.location.origin
+      },
+      cache: { cacheLocation: 'sessionStorage' }
+    };
+    const graphScopes = {
+      users: ['User.Read.All'],
+      'service-principals': ['Application.Read.All'],
+      'conditional-access-policies': ['Policy.Read.All']
+    };
+
+    createApp({
+      data() {
+        return {
+          query: '',
+          sessionId: '',
+          selection: null,
+          status: '',
+          output: '',
+          busy: false,
+          account: null,
+          msal: null,
+          manualToken: ''
+        };
+      },
+      computed: {
+        needsToken() { return Boolean(this.selection); },
+        manualAuth() { return msalConfig.auth.clientId === 'YOUR_ENTRA_SPA_CLIENT_ID'; },
+        authButtonText() {
+          if (this.manualAuth) return 'Send API';
+          return this.account ? 'Send API' : 'Sign in with Microsoft';
+        }
+      },
+      async mounted() {
+        if (!this.manualAuth) {
+          this.msal = new msal.PublicClientApplication(msalConfig);
+          await this.msal.handleRedirectPromise();
+          this.account = this.msal.getAllAccounts()[0] || null;
+        }
+      },
+      methods: {
+        async post(url, payload = {}) {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        },
+        show(data) {
+          this.sessionId = data.sessionId || this.sessionId;
+          this.selection = data.selection || this.selection;
+          this.output = JSON.stringify(data, null, 2);
+        },
+        async generateDb() {
+          const data = await this.post('/api/generate-db');
+          this.status = `Generated ${data.database.apis.length} APIs`;
+          this.show(data);
+        },
+        async sendQuery() {
+          this.selection = null;
+          this.show(await this.post('/api/query', { sessionId: this.sessionId, query: this.query }));
+        },
+        async accessToken() {
+          if (this.manualAuth) {
+            if (!this.manualToken.trim()) throw new Error('Paste an access token first');
+            return this.manualToken.trim();
+          }
+          const scopes = graphScopes[this.selection?.api] || ['User.Read'];
+          const request = { scopes, account: this.account };
+          if (!this.account) {
+            const login = await this.msal.loginPopup({ scopes: ['User.Read'] });
+            this.account = login.account;
+            request.account = this.account;
+          }
+          try {
+            return (await this.msal.acquireTokenSilent(request)).accessToken;
+          } catch (_error) {
+            return (await this.msal.acquireTokenPopup(request)).accessToken;
+          }
+        },
+        async authorizeAndSend() {
+          this.busy = true;
+          try {
+            const token = await this.accessToken();
+            this.show(await this.post('/api/credential', { sessionId: this.sessionId, token, selection: this.selection }));
+          } catch (error) {
+            this.output = JSON.stringify({ error: error.message || String(error) }, null, 2);
+          } finally {
+            this.busy = false;
+          }
+        },
+        async logout() {
+          this.selection = null;
+          this.manualToken = '';
+          await this.post('/api/logout', { sessionId: this.sessionId });
+          if (this.account && this.msal) {
+            await this.msal.logoutPopup({ account: this.account });
+          }
+          this.account = null;
+          this.show({ status: 'ok', sessionId: this.sessionId });
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

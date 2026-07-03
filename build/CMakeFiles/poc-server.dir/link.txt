@@ -1,0 +1,1 @@
+/usr/bin/c++ "CMakeFiles/poc-server.dir/src/main.cpp.o" "CMakeFiles/poc-server.dir/src/api_client.cpp.o" "CMakeFiles/poc-server.dir/src/api_db.cpp.o" "CMakeFiles/poc-server.dir/src/agent.cpp.o" "CMakeFiles/poc-server.dir/src/http_server.cpp.o" -o /mnt/c/Users/seal/Desktop/Synology/POC/poc-server  /usr/lib/x86_64-linux-gnu/libcurl.so 

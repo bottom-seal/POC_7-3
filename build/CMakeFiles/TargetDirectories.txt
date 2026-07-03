@@ -1,0 +1,3 @@
+/mnt/c/Users/seal/Desktop/Synology/POC/build/CMakeFiles/poc-server.dir
+/mnt/c/Users/seal/Desktop/Synology/POC/build/CMakeFiles/edit_cache.dir
+/mnt/c/Users/seal/Desktop/Synology/POC/build/CMakeFiles/rebuild_cache.dir
